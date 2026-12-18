@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Provo Lunch Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation: on-page anchors plus a link back to the professional pages -->
+  <div class="topbar">
+    <a href="index.html">&larr; Back to my professional site</a>
+    <a href="#picks">Top picks</a>
+    <a href="#video">Video</a>
+    <a href="#data">Data corner</a>
+    <a href="lunch.html">Lunch wheel app</a>
+  </div>
+
+  <div class="band" id="top">
+    <div class="hero">
+      <img src="lunch-wheel.svg" alt="Illustration of a colorful lunch spinner wheel">
+      <div>
+        <h1>My Provo Lunch Guide</h1>
+        <p>Every day around noon I ask the same question: where should I eat? This page is my answer, with top-rated spots, a video, an interactive chart, and a lunch wheel I built with AI to decide for me.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card first" id="picks">
+    <h2>Five spots worth the trip</h2>
+    <p class="note">Ranked by Google Maps rating, with popular orders pulled from customer reviews.</p>
+    <ol>
+      <li>Bombay House <span class="pill">4.9 &#9733;</span>
+        <ul>
+          <li>Chicken tikka masala</li>
+          <li>Saag paneer</li>
+          <li>Garlic naan</li>
+        </ul>
+      </li>
+      <li>Meraki Greek Grill <span class="pill">4.9 &#9733;</span>
+        <ul>
+          <li>Gyro platter</li>
+          <li>Greek fries</li>
+          <li>Steak kalamaki</li>
+          <li class="note">Google returned the Orem location</li>
+        </ul>
+      </li>
+      <li>Dave's Hot Chicken <span class="pill">4.8 &#9733;</span>
+        <ul>
+          <li>Tenders (level 3 spice is intense, so be careful)</li>
+          <li>Sliders</li>
+          <li class="note">Google returned the Orem location</li>
+        </ul>
+      </li>
+      <li>Thai Time <span class="pill">4.8 &#9733;</span>
+        <ul>
+          <li>Pad Thai</li>
+          <li>Drunken noodles</li>
+          <li>Mango sticky rice for dessert</li>
+        </ul>
+      </li>
+      <li>The Kolache Place <span class="pill">4.8 &#9733;</span>
+        <ul>
+          <li>Bacon jalapeno egg and cheese</li>
+          <li>Blackberry and cream</li>
+          <li class="note">Closes at 1 PM, so go early</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card cta">
+    <h2>Still can't decide?</h2>
+    <p>Pick a budget and a mood, then let the wheel choose for you.</p>
+    <a href="lunch.html">Spin the lunch wheel</a>
+  </div>
+
+  <div class="card" id="video">
+    <h2>Watch: where to eat in Provo and Orem</h2>
+    <div class="video">
+      <iframe src="https://www.youtube.com/embed/Gy_euCexRPc" title="Places to Eat in Provo and Orem Utah" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <p class="note">Video not loading? <a href="https://www.youtube.com/watch?v=Gy_euCexRPc" target="_blank" rel="noopener">Watch it on YouTube</a>.</p>
+  </div>
+
+  <div class="card wide" id="data">
+    <h2>Data corner: from lunch to logistics</h2>
+    <p>Every restaurant above depends on a supply chain. This interactive Tableau dashboard uses Tableau's Superstore sample data to show retail sales by region. Click around and filter it.</p>
+    <div class="vizbox">
+      <tableau-viz id="viz" src="https://public.tableau.com/views/SuperStoresRegionalDashboard/SuperStoreRegionalDashboard" device="desktop" width="1060" height="900" toolbar="bottom" hide-tabs></tableau-viz>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p><a href="#top">Back to top</a> &nbsp;|&nbsp; <a href="index.html">Back to my professional site</a></p>
+  </div>
+
+</body>
+</html>
