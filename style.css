@@ -1,0 +1,42 @@
+/* Provo lunch scratch page: hand-written stylesheet */
+body {
+  background-color: #facfaa;
+  color: #58253d;
+  font-family: "Bricolage Grotesque", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.6;
+  margin: 0;
+}
+h1, h2 {
+  color: #58253d;
+  font-family: "Bricolage Grotesque", Georgia, serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+h1 { font-size: 2.8rem; margin: 0 0 8px; }
+h2 { font-size: 1.7rem; margin-top: 0; }
+p, li { font-family: Verdana, Geneva, sans-serif; font-weight: 400; font-size: 1rem; }
+a { color: #58253d; text-decoration-color: #f07f50; text-decoration-thickness: 3px; }
+a:hover { color: #9d6e94; }
+
+.topbar { background-color: #58253d; padding: 14px 24px; }
+.topbar a { color: #facfaa; margin-right: 22px; font-family: Verdana, Geneva, sans-serif; font-weight: 400; }
+.topbar a:hover { color: #f07f50; }
+
+.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; max-width: 960px; margin: 0 auto; padding: 40px 24px 16px; }
+.hero img { width: 240px; height: 240px; }
+.hero div { flex: 1; min-width: 260px; }
+
+.card { background-color: #fffaf5; color: #58253d; border: 3px solid #58253d; border-radius: 14px; max-width: 912px; margin: 24px auto; padding: 24px; }
+.card ol > li { font-weight: 600; margin-bottom: 14px; }
+.card ul li { font-weight: 400; }
+
+.cta { background-color: #58253d; color: #facfaa; }
+.cta h2, .cta p { color: #facfaa; }
+.cta a { display: inline-block; background-color: #f07f50; color: #58253d; text-decoration: none; font-family: Verdana, Geneva, sans-serif; font-weight: 700; padding: 12px 26px; border-radius: 10px; border: 3px solid #facfaa; }
+.cta a:hover { background-color: #e28a85; color: #58253d; }
+
+.video { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; }
+.video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
+
+.footer { text-align: center; padding: 8px 24px 40px; }
