@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provo Lunch Wheel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#facfaa; --ink:#58253d; --blue:#9d6e94; --sun:#f07f50; --tomato:#e28a85; --card:#fffaf5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.5; }
+  header { background:var(--ink); color:#fff; padding:28px 20px 22px; text-align:center; }
+  h1 { font-family:"Bricolage Grotesque",Georgia,serif; font-weight:800; font-size:clamp(2rem,6vw,3.2rem); margin:0; letter-spacing:-.02em; }
+  header p { margin:6px 0 0; color:#facfaa; }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; display:grid; gap:24px; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:860px){ main { grid-template-columns:300px minmax(0,1fr); align-items:start; } }
+  .panel { background:var(--card); border-radius:14px; padding:18px; border:2px solid var(--ink); }
+  h2 { font-family:"Bricolage Grotesque",Georgia,serif; font-size:1.1rem; margin:0 0 10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  button.chip { font:inherit; font-size:.9rem; padding:7px 13px; border-radius:999px; border:2px solid var(--blue); background:#fff; color:var(--ink); cursor:pointer; }
+  button.chip[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .count { font-size:.9rem; color:#7a4a62; margin:0; }
+  #stage { text-align:center; }
+  .wheelwrap { position:relative; width:min(100%,460px); margin:0 auto; }
+  canvas { width:100%; height:auto; display:block; }
+  .pointer { position:absolute; left:50%; top:-6px; transform:translateX(-50%); width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent; border-top:30px solid var(--sun); filter:drop-shadow(0 2px 0 var(--ink)); }
+  #spin { font-family:"Bricolage Grotesque",Georgia,serif; font-weight:800; font-size:1.3rem; margin-top:16px; padding:12px 40px; border-radius:12px; border:2px solid var(--ink); background:var(--sun); color:var(--ink); cursor:pointer; box-shadow:0 4px 0 var(--ink); }
+  #spin:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  #surprise { font:inherit; font-weight:600; margin:16px 0 0 10px; padding:12px 22px; border-radius:12px; border:2px solid var(--ink); background:var(--tomato); color:var(--ink); cursor:pointer; box-shadow:0 4px 0 var(--ink); }
+  #surprise:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  #surprise:disabled { opacity:.5; cursor:not-allowed; }
+  #spin:disabled { opacity:.5; cursor:not-allowed; }
+  #result { margin-top:20px; text-align:left; border:2px solid var(--ink); border-radius:14px; background:#fff; padding:18px; display:none; }
+  #result h3 { font-family:"Bricolage Grotesque",Georgia,serif; font-size:1.8rem; margin:0 0 4px; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
+  .tag { background:#fbe3d6; border-radius:6px; padding:2px 9px; font-size:.85rem; }
+  .warn { background:#fdebdc; border-left:4px solid var(--sun); padding:6px 10px; font-size:.9rem; margin:0 0 12px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  .actions a, .actions button { font:inherit; font-size:.95rem; padding:8px 14px; border-radius:8px; border:2px solid var(--ink); background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
+  .actions a.go { background:var(--ink); color:#fff; }
+  .empty { padding:40px 10px; font-size:1.05rem; }
+  #hist { margin:16px 0 0; padding-left:20px; font-size:.9rem; color:#7a4a62; }
+  footer { text-align:center; font-size:.85rem; color:#7a4a62; padding:0 16px 28px; }
+  @media (prefers-reduced-motion:reduce){ #spin:active{transform:none;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Provo Lunch Wheel</h1>
+  <p>Can't decide? Set your budget and mood, then let the wheel pick.</p>
+  <p><a href="scratch.html" style="color:#facfaa">&larr; Back to my Provo lunch guide</a></p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Filters">
+    <h2>Budget (per person)</h2>
+    <div class="row" id="budget"></div>
+    <h2>Mood (pick any)</h2>
+    <div class="row" id="moods"></div>
+    <h2>Extras</h2>
+    <div class="row"><button class="chip" id="rated" aria-pressed="false">4.5 stars and up</button><button class="chip" id="sunday" aria-pressed="false">Sunday mode (open Sundays only)</button></div>
+    <p class="count" id="count"></p>
+    <button class="chip" id="reset" style="margin-top:12px">Reset everything</button>
+  </section>
+
+  <section id="stage" aria-live="polite">
+    <div class="wheelwrap"><canvas id="wheel" width="920" height="920" aria-label="Lunch spinner wheel"></canvas><div class="pointer"></div></div>
+    <button id="spin">SPIN</button><button id="surprise">Surprise me</button>
+    <div id="result"></div>
+    <ol id="hist" aria-label="Spin history"></ol>
+  </section>
+</main>
+
+<footer>Ratings, hours, and locations from Google Maps. Sunday mode keeps only places open on Sundays. Price tiers are rough per-person estimates for a typical lunch order, so check the menu.</footer>
+
+<script>
+// p = price tier (1 = under $10, 2 = $10-15, 3 = $15+), r = Google rating,
+// m = moods, t = food type, x = extra note (hours quirks from Google Maps)
+const PLACES = [
+ {n:"CHOM Burger",p:2,r:4.4,t:"Burgers & shakes",m:["comfort","treat"],x:"Closed Sundays"},
+ {n:"Five Sushi Brothers",p:2,r:4.6,t:"Sushi",m:["adventurous","fresh"],x:"Closed Wednesdays and Sundays"},
+ {n:"MidiCi",p:2,r:4.5,t:"Neapolitan pizza",m:["comfort","treat"],x:"The Google result is the Orem location"},
+ {n:"Bombay House",p:3,r:4.9,t:"Indian",m:["adventurous","spicy","treat"],x:"Google lists dinner hours only (4 to 9 PM)"},
+ {n:"Cubby's",p:2,r:4.3,t:"Burgers & salads",m:["fresh","comfort"],x:"Closed Sundays"},
+ {n:"Hungry Hawaiian",p:2,r:4.5,t:"Hawaiian plates",m:["adventurous","comfort"],x:"Closed Sundays"},
+ {n:"Burgers Supreme",p:1,r:4.5,t:"Burgers",m:["comfort","quick"],x:"Closed Sundays"},
+ {n:"Great Harvest Bread",p:1,r:4.6,t:"Bakery & sandwiches",m:["fresh","quick"],x:"Closed Sundays"},
+ {n:"BYU Creamery",p:1,r:4.6,t:"Ice cream & grab-and-go",m:["treat","quick"],x:"Closed Sundays"},
+ {n:"Don Joaquin",p:1,r:4.5,t:"Street tacos",m:["quick","comfort"],x:""},
+ {n:"Dave's Hot Chicken",p:2,r:4.8,t:"Hot chicken",m:["spicy","treat"],x:"The Google result is the Orem location"},
+ {n:"In-N-Out",p:1,r:4.5,t:"Burgers",m:["quick","comfort"],x:"The Google result is the Orem location"},
+ {n:"Thai Time",p:2,r:4.8,t:"Thai",m:["adventurous","spicy"],x:"Closed Sundays"},
+ {n:"Mosida Market",p:2,r:4.8,t:"Burgers (tallow fries)",m:["comfort","treat"],x:"Closed Sundays"},
+ {n:"J Dawgs",p:1,r:4.7,t:"Hot dogs",m:["quick","comfort"],x:"Closed Sundays"},
+ {n:"Meraki Greek",p:2,r:4.9,t:"Greek",m:["fresh","adventurous"],x:"The Google result is the Orem location"},
+ {n:"Cupbop",p:2,r:4.6,t:"Korean BBQ bowls",m:["adventurous","quick"],x:"10% BYU student discount. Closed Sundays"},
+ {n:"Cafe Rio",p:2,r:3.7,t:"Mexican",m:["quick","comfort"],x:""},
+ {n:"Costa Vida",p:2,r:4.2,t:"Mexican",m:["quick","fresh"],x:"Closed Sundays"},
+ {n:"Guru's",p:2,r:4.3,t:"Cafe, wraps & bowls",m:["fresh","adventurous"],x:"Sundays only 9 AM to 2 PM"},
+ {n:"The Kolache Place",p:1,r:4.8,t:"Kolaches",m:["treat","quick"],x:"Closes at 1 PM. Closed Sundays"},
+ {n:"Mozz Sourdough Pizza",p:2,r:4.7,t:"Sourdough pizza",m:["comfort","treat"],x:""},
+ {n:"Waffle Love",p:2,r:4.5,t:"Waffles & chicken",m:["treat","comfort"],x:"Sundays only 9 AM to 2 PM"},
+ {n:"Magleby's",p:3,r:4.5,t:"Sit-down American",m:["treat","comfort"],x:"Closed Sundays"},
+ {n:"Wingstop",p:2,r:3.5,t:"Wings",m:["spicy","quick"],x:""}
+];
+const MOODS = {comfort:"Comfort food", fresh:"Fresh and light", adventurous:"Something new", treat:"Treat myself", quick:"Quick bite", spicy:"Bring the heat"};
+const BUDGETS = [[0,"Any budget"],[1,"$ under $10"],[2,"$$ up to $15"],[3,"$$$ splurge"]];
+const COLORS = ["#9d6e94","#f07f50","#e28a85","#facfaa","#58253d"];
+const SUN = new Set(["MidiCi","Don Joaquin","Dave's Hot Chicken","In-N-Out","Meraki Greek","Cafe Rio","Guru's","Mozz Sourdough Pizza","Waffle Love","Wingstop"]);
+
+let maxBudget = 0, moods = new Set(), topRated = false, removed = new Set();
+let sunday = new Date().getDay() === 0, wild = false;
+let rot = 0, spinning = false, history = [];
+
+const $ = id => document.getElementById(id);
+const cv = $("wheel"), ctx = cv.getContext("2d");
+
+function pool(){
+  if (wild) return PLACES.slice();
+  return PLACES.filter(p =>
+    !removed.has(p.n) &&
+    (!sunday || SUN.has(p.n)) &&
+    (!maxBudget || p.p <= maxBudget) &&
+    (!moods.size || p.m.some(m => moods.has(m))) &&
+    (!topRated || p.r >= 4.5));
+}
+
+function buildFilters(){
+  $("budget").innerHTML = ""; $("moods").innerHTML = "";
+  BUDGETS.forEach(([v,label]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = label;
+    b.setAttribute("aria-pressed", maxBudget === v);
+    b.onclick = () => { maxBudget = v; refresh(); };
+    $("budget").appendChild(b);
+  });
+  Object.entries(MOODS).forEach(([k,label]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = label;
+    b.setAttribute("aria-pressed", moods.has(k));
+    b.onclick = () => { moods.has(k) ? moods.delete(k) : moods.add(k); refresh(); };
+    $("moods").appendChild(b);
+  });
+  $("rated").setAttribute("aria-pressed", topRated);
+  $("sunday").setAttribute("aria-pressed", sunday);
+}
+
+function refresh(){
+  if (spinning) return;
+  wild = false;
+  buildFilters();
+  const n = pool().length;
+  $("count").textContent = n + " of " + PLACES.length + " places on the wheel" + (removed.size ? " (" + removed.size + " crossed off)" : "");
+  $("spin").disabled = n < 2;
+  draw();
+}
+
+function draw(){
+  const list = pool(), W = cv.width, c = W/2, R = c - 8;
+  ctx.clearRect(0,0,W,W);
+  if (!list.length){
+    ctx.fillStyle = "#58253d"; ctx.font = "bold 40px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("No matches. Loosen a filter.", c, c); return;
+  }
+  const a = 2*Math.PI/list.length;
+  list.forEach((p,i) => {
+    const s = rot + i*a;
+    ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,R,s,s+a); ctx.closePath();
+    ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#58253d"; ctx.stroke();
+    ctx.save(); ctx.translate(c,c); ctx.rotate(s + a/2);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = ["#9d6e94","#58253d"].includes(COLORS[i % COLORS.length]) ? "#fff" : "#58253d";
+    ctx.font = "bold " + (list.length > 16 ? 26 : 34) + "px system-ui";
+    ctx.fillText(p.n, R - 24, 0); ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(c,c,44,0,7); ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = "#58253d"; ctx.stroke();
+}
+
+function spin(){
+  const list = pool(); if (spinning || list.length < 2) return;
+  spinning = true; $("spin").disabled = true; $("result").style.display = "none";
+  const a = 2*Math.PI/list.length, win = Math.floor(Math.random()*list.length);
+  const jitter = (Math.random()-.5)*a*.7;
+  const target = -Math.PI/2 - (win+.5)*a + jitter;
+  const TAU = 2*Math.PI, start = rot;
+  const delta = (((target - start) % TAU) + TAU) % TAU + 6*TAU;
+  const dur = 4500, t0 = performance.now();
+  (function tick(now){
+    const t = Math.min(1,(now-t0)/dur), e = 1 - Math.pow(1-t,3);
+    rot = start + delta*e; draw();
+    if (t < 1) requestAnimationFrame(tick); else { spinning = false; show(list[win]); }
+  })(t0);
+}
+
+function show(p){
+  const price = "$".repeat(p.p), box = $("result");
+  history.unshift(p.n); if (history.length > 5) history.pop();
+  $("hist").innerHTML = history.length > 1 ? "<strong>Recent spins</strong>" + history.map(h => "<li>" + h + "</li>").join("") : "";
+  box.innerHTML =
+    "<h3>" + p.n + "</h3>" +
+    "<div class='meta'><span class='tag'>" + price + "</span><span class='tag'>" + p.r + " stars on Google</span><span class='tag'>" + p.t + "</span>" +
+    p.m.map(m => "<span class='tag'>" + MOODS[m] + "</span>").join("") + "</div>" +
+    (p.x ? "<p class='warn'>" + p.x + "</p>" : "") +
+    "<div class='actions'><a class='go' target='_blank' rel='noopener' href='https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(p.n + " Provo UT") + "'>Open in Google Maps</a>" +
+    "<button id='again'>Spin again</button><button id='nope'>Not feeling it (cross off)</button></div>";
+  box.style.display = "block";
+  $("again").onclick = spin;
+  $("nope").onclick = () => { removed.add(p.n); box.style.display = "none"; refresh(); };
+  $("spin").disabled = pool().length < 2;
+}
+
+$("spin").onclick = () => { wild = false; spin(); };
+$("surprise").onclick = () => { if (spinning) return; wild = true; $("count").textContent = "Surprise mode: all " + PLACES.length + " places, filters ignored"; draw(); spin(); };
+$("sunday").onclick = () => { sunday = !sunday; refresh(); };
+$("rated").onclick = () => { topRated = !topRated; refresh(); };
+$("reset").onclick = () => { maxBudget = 0; moods.clear(); topRated = false; sunday = false; removed.clear(); history = []; $("hist").innerHTML = ""; $("result").style.display = "none"; refresh(); };
+refresh();
+</script>
+</body>
+</html>
